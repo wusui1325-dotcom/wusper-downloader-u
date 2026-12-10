@@ -23,6 +23,7 @@ import com.wusper.downloader.u.model.VideoCodecPref
 import com.wusper.downloader.u.model.YtDlpChannelPref
 import com.wusper.downloader.u.service.DownloadForegroundService
 import com.wusper.downloader.u.storage.AppSettingsStore
+import com.wusper.downloader.u.storage.CookieRefreshManager
 import com.wusper.downloader.u.storage.DownloadHistoryStore
 import com.wusper.downloader.u.storage.MediaSaver
 import kotlinx.coroutines.CancellationException
@@ -62,6 +63,7 @@ data class DownloaderUiState(
     val history: List<LocalDownloadRecord> = emptyList(),
     val settings: AppSettings = AppSettings(),
     val isUpdatingYtDlp: Boolean = false,
+    val isRefreshingCookies: Boolean = false,
     val ytDlpStatusMessage: String = "",
     val bannerMessage: String? = null,
     val isBannerError: Boolean = false,
@@ -104,6 +106,19 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
                     isBootstrapping = false,
                     settings = updated,
                 )
+            }
+
+            // Silently refresh any logged-in platform cookies older than 30 minutes on startup
+            launch {
+                val summary = CookieRefreshManager.refreshAllLoggedIn(
+                    context = getApplication(),
+                    settingsStore = settingsStore,
+                    onlyIfStaleMs = 30L * 60L * 1000L,
+                )
+                if (summary.refreshedCount > 0) {
+                    val latestSettings = settingsStore.load()
+                    _uiState.update { it.copy(settings = latestSettings) }
+                }
             }
 
             // If auto-update is enabled and >= 1 hour since last check, silently check in background
@@ -158,6 +173,27 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
                         isBannerError = !ok,
                     )
                 }
+            }
+        }
+    }
+
+    fun refreshAllPlatformCookies() {
+        if (_uiState.value.isRefreshingCookies) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isRefreshingCookies = true) }
+            val summary = CookieRefreshManager.refreshAllLoggedIn(
+                context = getApplication(),
+                settingsStore = settingsStore,
+                onlyIfStaleMs = 0L,
+            )
+            val refreshed = settingsStore.load()
+            _uiState.update {
+                it.copy(
+                    isRefreshingCookies = false,
+                    settings = refreshed,
+                    bannerMessage = summary.message,
+                    isBannerError = summary.totalLoggedIn == 0,
+                )
             }
         }
     }

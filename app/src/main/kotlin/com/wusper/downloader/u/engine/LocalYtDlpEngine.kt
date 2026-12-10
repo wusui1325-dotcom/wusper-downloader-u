@@ -8,6 +8,7 @@ import com.wusper.downloader.u.model.InspectResponse
 import com.wusper.downloader.u.model.VideoCaps
 import com.wusper.downloader.u.model.YtDlpChannelPref
 import com.wusper.downloader.u.storage.AppSettingsStore
+import com.wusper.downloader.u.storage.CookieRefreshManager
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import kotlinx.coroutines.Dispatchers
@@ -101,6 +102,7 @@ class LocalYtDlpEngine(
         }
 
         val url = extractFirstUrl(rawUrl)
+        CookieRefreshManager.refreshIfStaleForUrl(context, settingsStore, url)
         val request = YoutubeDLRequest(url).apply {
             addOption("--no-playlist")
             addOption("--no-warnings")
@@ -231,6 +233,7 @@ class LocalYtDlpEngine(
         workRoot.mkdirs()
 
         val targetUrl = extractFirstUrl(url)
+        CookieRefreshManager.refreshIfStaleForUrl(context, settingsStore, targetUrl)
         val isBilibili = targetUrl.contains("bilibili.com", ignoreCase = true) ||
             targetUrl.contains("b23.tv", ignoreCase = true)
         val wantBiliDanmaku = isBilibili && settings.bilibiliDanmakuEnabled && formatMode != "audio"

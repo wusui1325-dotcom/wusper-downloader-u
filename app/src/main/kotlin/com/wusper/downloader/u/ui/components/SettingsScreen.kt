@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.SystemUpdate
@@ -118,10 +119,12 @@ private val QuickColorSwatches = listOf(
 fun SettingsScreen(
     settings: AppSettings,
     isUpdatingYtDlp: Boolean,
+    isRefreshingCookies: Boolean,
     ytDlpStatusMessage: String,
     isTablet: Boolean,
     onBack: () -> Unit,
     onOpenPlatformLogin: (LoginPlatform) -> Unit,
+    onRefreshAllCookies: () -> Unit,
     onManualUpdateYtDlp: () -> Unit,
     onToggleAutoUpdateYtDlp: (Boolean) -> Unit,
     onSelectYtDlpChannel: (YtDlpChannelPref) -> Unit,
@@ -201,7 +204,7 @@ fun SettingsScreen(
                 // ───────────────────────────────────────────────────────────────
                 SettingsSectionCard(
                     title = "登入",
-                    subtitle = "點擊平台圖示開啟內嵌瀏覽器登入，自動偵測並將憑證安全儲存在本機",
+                    subtitle = "點擊圖示登入平台；已登入的 Cookie 會每小時及每次下載前自動保活刷新",
                     icon = Icons.Rounded.AccountCircle,
                 ) {
                     val platforms = LoginPlatform.entries
@@ -237,13 +240,58 @@ fun SettingsScreen(
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                         BasicText(
-                                            text = if (loggedIn) "已登入" else "未登入",
+                                            text = if (loggedIn) "已登入 · 自動刷新" else "未登入",
                                             style = typography.statCaption.copy(
                                                 color = if (loggedIn) colors.ok else colors.inkTertiary
                                             ),
                                             maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                         )
                                     }
+                                }
+                            }
+                        }
+
+                        val loggedInCount = settings.platformLogins.values.count { it.loggedIn }
+                        if (loggedInCount > 0) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                BasicText(
+                                    text = "已啟用 $loggedInCount 個平台自動刷新保活",
+                                    style = typography.statCaption.copy(color = colors.inkSecondary),
+                                )
+                                Row(
+                                    modifier = Modifier
+                                        .height(34.dp)
+                                        .clip(GaiRadii.PillShape)
+                                        .background(colors.bgSurface)
+                                        .clickable(enabled = !isRefreshingCookies, onClick = onRefreshAllCookies)
+                                        .padding(horizontal = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    if (isRefreshingCookies) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(14.dp),
+                                            strokeWidth = 2.dp,
+                                            color = colors.inkPrimary,
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Refresh,
+                                            contentDescription = "立即刷新 Cookie",
+                                            tint = colors.inkPrimary,
+                                            modifier = Modifier.size(15.dp),
+                                        )
+                                    }
+                                    BasicText(
+                                        text = if (isRefreshingCookies) "刷新中" else "立即刷新",
+                                        style = typography.statCaption.copy(color = colors.inkPrimary),
+                                    )
                                 }
                             }
                         }

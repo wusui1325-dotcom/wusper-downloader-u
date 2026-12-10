@@ -9,6 +9,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.wusper.downloader.u.storage.AppSettingsStore
+import com.wusper.downloader.u.worker.CookieRefreshWorker
 import com.wusper.downloader.u.worker.YtDlpUpdateWorker
 import com.yausername.aria2c.Aria2c
 import com.yausername.ffmpeg.FFmpeg
@@ -29,6 +30,7 @@ class WusperApp : Application() {
         initEngineAsync(applicationContext)
         val settings = AppSettingsStore(applicationContext).load()
         syncHourlyYtDlpUpdateSchedule(applicationContext, settings.autoUpdateYtDlp)
+        scheduleHourlyCookieRefresh(applicationContext)
     }
 
     private fun initEngineAsync(context: Context) {
@@ -58,6 +60,7 @@ class WusperApp : Application() {
 
     companion object {
         private const val UNIQUE_UPDATE_WORK = "wusper_u_ytdlp_hourly_update"
+        private const val UNIQUE_COOKIE_REFRESH_WORK = "wusper_u_cookie_hourly_refresh"
         val engineReady = CompletableDeferred<Boolean>()
 
         fun syncHourlyYtDlpUpdateSchedule(context: Context, enabled: Boolean) {
@@ -76,6 +79,23 @@ class WusperApp : Application() {
                 .build()
             wm.enqueueUniquePeriodicWork(
                 UNIQUE_UPDATE_WORK,
+                ExistingPeriodicWorkPolicy.KEEP,
+                request
+            )
+        }
+
+        fun scheduleHourlyCookieRefresh(context: Context) {
+            val wm = WorkManager.getInstance(context)
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val request = PeriodicWorkRequestBuilder<CookieRefreshWorker>(
+                1L, TimeUnit.HOURS
+            )
+                .setConstraints(constraints)
+                .build()
+            wm.enqueueUniquePeriodicWork(
+                UNIQUE_COOKIE_REFRESH_WORK,
                 ExistingPeriodicWorkPolicy.KEEP,
                 request
             )

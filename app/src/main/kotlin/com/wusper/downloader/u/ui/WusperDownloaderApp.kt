@@ -1023,10 +1023,12 @@ private fun WusperWorkspaceRoot(
             SettingsScreen(
                 settings = uiState.settings,
                 isUpdatingYtDlp = uiState.isUpdatingYtDlp,
+                isRefreshingCookies = uiState.isRefreshingCookies,
                 ytDlpStatusMessage = uiState.ytDlpStatusMessage,
                 isTablet = isTablet,
                 onBack = { isSettingsOpen = false },
                 onOpenPlatformLogin = { platform -> activeLoginPlatform = platform },
+                onRefreshAllCookies = { viewModel.refreshAllPlatformCookies() },
                 onManualUpdateYtDlp = { viewModel.checkAndUpdateYtDlp(manual = true) },
                 onToggleAutoUpdateYtDlp = { viewModel.setAutoUpdateYtDlp(it) },
                 onSelectYtDlpChannel = { viewModel.setYtDlpChannel(it) },
