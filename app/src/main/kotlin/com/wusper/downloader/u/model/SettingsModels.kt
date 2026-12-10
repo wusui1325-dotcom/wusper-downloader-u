@@ -10,6 +10,7 @@ enum class LoginPlatform(
     val cookieDomains: List<String>,
     val authCookieKeys: List<String>,
     val urlKeywords: List<String>,
+    val preferDesktopWeb: Boolean = false,
 ) {
     YOUTUBE(
         id = "youtube",
@@ -18,14 +19,16 @@ enum class LoginPlatform(
         cookieDomains = listOf("https://youtube.com", "https://www.youtube.com", "https://m.youtube.com", "https://accounts.google.com"),
         authCookieKeys = listOf("SAPISID", "__Secure-3PAPISID", "LOGIN_INFO", "SID"),
         urlKeywords = listOf("youtube.com", "youtu.be", "music.youtube.com"),
+        preferDesktopWeb = false,
     ),
     BILIBILI(
         id = "bilibili",
         displayName = "Bilibili (B站)",
-        loginUrl = "https://passport.bilibili.com/h5-app/passport/login",
-        cookieDomains = listOf("https://bilibili.com", "https://www.bilibili.com", "https://m.bilibili.com", "https://api.bilibili.com"),
+        loginUrl = "https://passport.bilibili.com/login",
+        cookieDomains = listOf("https://bilibili.com", "https://www.bilibili.com", "https://passport.bilibili.com", "https://api.bilibili.com"),
         authCookieKeys = listOf("SESSDATA", "bili_jct", "DedeUserID"),
         urlKeywords = listOf("bilibili.com", "b23.tv"),
+        preferDesktopWeb = true,
     ),
     X_TWITTER(
         id = "x",
@@ -34,6 +37,7 @@ enum class LoginPlatform(
         cookieDomains = listOf("https://x.com", "https://twitter.com", "https://mobile.x.com"),
         authCookieKeys = listOf("auth_token"),
         urlKeywords = listOf("x.com", "twitter.com", "t.co"),
+        preferDesktopWeb = false,
     ),
     TIKTOK(
         id = "tiktok",
@@ -42,6 +46,7 @@ enum class LoginPlatform(
         cookieDomains = listOf("https://www.tiktok.com", "https://m.tiktok.com"),
         authCookieKeys = listOf("sessionid", "sessionid_ss", "sid_tt"),
         urlKeywords = listOf("tiktok.com", "vt.tiktok.com", "vm.tiktok.com"),
+        preferDesktopWeb = false,
     ),
     INSTAGRAM(
         id = "instagram",
@@ -50,14 +55,16 @@ enum class LoginPlatform(
         cookieDomains = listOf("https://www.instagram.com", "https://i.instagram.com"),
         authCookieKeys = listOf("sessionid", "ds_user_id"),
         urlKeywords = listOf("instagram.com", "instagr.am"),
+        preferDesktopWeb = false,
     ),
     TWITCH(
         id = "twitch",
         displayName = "Twitch",
         loginUrl = "https://www.twitch.tv/login",
-        cookieDomains = listOf("https://www.twitch.tv", "https://m.twitch.tv"),
-        authCookieKeys = listOf("auth-token", "login"),
+        cookieDomains = listOf("https://www.twitch.tv", "https://m.twitch.tv", "https://passport.twitch.tv"),
+        authCookieKeys = listOf("auth-token", "twilight-user"),
         urlKeywords = listOf("twitch.tv", "clips.twitch.tv"),
+        preferDesktopWeb = true,
     );
 
     companion object {
