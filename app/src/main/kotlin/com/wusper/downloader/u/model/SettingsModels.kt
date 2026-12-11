@@ -98,6 +98,12 @@ enum class ThemePreference(val labelZh: String) {
 }
 
 @Serializable
+enum class UiDesignStyle(val labelZh: String, val descZh: String) {
+    ORIGINAL("原設計", "經典流光膠囊與側邊抽屜介面"),
+    LIQUID_GLASS("新設計", "Liquid Glass 光學折射玻璃與物理彈簧介面"),
+}
+
+@Serializable
 data class CustomThemeColors(
     val bgApp: Long? = null,
     val bgSidebar: Long? = null,
@@ -165,6 +171,7 @@ data class AppSettings(
     val lastYtDlpCheckMs: Long = 0L,
 
     // 3. 主題與自定義配色
+    val uiDesignStyle: UiDesignStyle = UiDesignStyle.ORIGINAL,
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
     val customLightColors: CustomThemeColors = CustomThemeColors(),
     val customDarkColors: CustomThemeColors = CustomThemeColors(),

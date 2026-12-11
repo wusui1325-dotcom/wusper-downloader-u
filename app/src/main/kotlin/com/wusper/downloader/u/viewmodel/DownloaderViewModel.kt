@@ -19,6 +19,7 @@ import com.wusper.downloader.u.model.LocalDownloadRecord
 import com.wusper.downloader.u.model.LoginPlatform
 import com.wusper.downloader.u.model.OptionsResponse
 import com.wusper.downloader.u.model.ThemePreference
+import com.wusper.downloader.u.model.UiDesignStyle
 import com.wusper.downloader.u.model.VideoCodecPref
 import com.wusper.downloader.u.model.YtDlpChannelPref
 import com.wusper.downloader.u.service.DownloadForegroundService
@@ -244,6 +245,10 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
                 )
             }
         }
+    }
+
+    fun setUiDesignStyle(style: UiDesignStyle) {
+        mutateSettings { it.copy(uiDesignStyle = style) }
     }
 
     fun setThemePreference(pref: ThemePreference) {

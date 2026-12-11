@@ -86,6 +86,9 @@ import androidx.core.view.WindowCompat
 import com.wusper.downloader.u.model.LocalDownloadRecord
 import com.wusper.downloader.u.model.LoginPlatform
 import com.wusper.downloader.u.model.ThemePreference
+import com.wusper.downloader.u.model.UiDesignStyle
+import com.wusper.downloader.u.ui.liquidglass.LiquidGlassDownloaderApp
+import com.wusper.downloader.u.ui.liquidglass.LiquidGlassThemeProvider
 import com.wusper.downloader.u.ui.components.PlatformLoginWebView
 import com.wusper.downloader.u.ui.components.SettingsScreen
 import com.wusper.downloader.u.storage.MediaSaver
@@ -223,15 +226,49 @@ fun WusperDownloaderApp(viewModel: DownloaderViewModel) {
         }
     }
 
+
+    var splashPlayedOnce by remember { mutableStateOf(false) }
+
     GaiTheme(
         themeMode = workspaceController.themeMode,
         customColors = activeCustomColors,
     ) {
-        WusperWorkspaceRoot(
-            viewModel = viewModel,
-            energyState = workspaceController.energyState,
-            onSetEnergyState = { workspaceController.setState(it) },
-        )
+        AnimatedContent(
+            targetState = uiState.settings.uiDesignStyle,
+            transitionSpec = {
+                fadeIn(tween(320, easing = GaiMotion.EaseCalm))
+                    .togetherWith(fadeOut(tween(240, easing = GaiMotion.EaseCalm)))
+            },
+            label = "uiDesignStyleSwitch",
+        ) { designStyle ->
+            when (designStyle) {
+                UiDesignStyle.ORIGINAL -> {
+                    WusperWorkspaceRoot(
+                        viewModel = viewModel,
+                        energyState = workspaceController.energyState,
+                        onSetEnergyState = { workspaceController.setState(it) },
+                        isSettingsOpen = isSettingsOpen,
+                        onSetSettingsOpen = { isSettingsOpen = it },
+                        skipSplash = splashPlayedOnce,
+                        onSplashFinished = { splashPlayedOnce = true },
+                    )
+                }
+                UiDesignStyle.LIQUID_GLASS -> {
+                    LiquidGlassThemeProvider(
+                        isDark = resolvedDark,
+                        customColors = activeCustomColors,
+                    ) {
+                        LiquidGlassDownloaderApp(
+                            viewModel = viewModel,
+                            energyState = workspaceController.energyState,
+                            onSetEnergyState = { workspaceController.setState(it) },
+                            openSettingsInitially = isSettingsOpen,
+                            onSettingsVisibilityChanged = { isSettingsOpen = it },
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -240,6 +277,10 @@ private fun WusperWorkspaceRoot(
     viewModel: DownloaderViewModel,
     energyState: GaiEnergyState,
     onSetEnergyState: (GaiEnergyState) -> Unit,
+    isSettingsOpen: Boolean,
+    onSetSettingsOpen: (Boolean) -> Unit,
+    skipSplash: Boolean,
+    onSplashFinished: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val colors = GaiTheme.colors
@@ -277,17 +318,20 @@ private fun WusperWorkspaceRoot(
     }
 
     // Splash animation state: 0f = centered on Cream White, 1f = landed at top-left
-    val splashProgress = remember { Animatable(0f) }
-    var splashDone by remember { mutableStateOf(false) }
+    val splashProgress = remember { Animatable(if (skipSplash) 1f else 0f) }
+    var splashDone by remember { mutableStateOf(skipSplash) }
 
     LaunchedEffect(Unit) {
-        delay(140L)
-        splashProgress.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(durationMillis = 680, easing = GaiMotion.EaseCalm),
-        )
-        splashDone = true
-        ensureNotificationPermission()
+        if (!skipSplash) {
+            delay(140L)
+            splashProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 680, easing = GaiMotion.EaseCalm),
+            )
+            splashDone = true
+            onSplashFinished()
+            ensureNotificationPermission()
+        }
     }
 
     // Interactive composer halo boost: tap -> intense & fast spin for 3s -> smooth gradual decay
@@ -1002,7 +1046,7 @@ private fun WusperWorkspaceRoot(
             onClose = { isDrawerOpen = false },
             onOpenSettings = {
                 isDrawerOpen = false
-                isSettingsOpen = true
+                onSetSettingsOpen(true)
             },
             onOpenRecord = { record ->
                 val result = MediaSaver.openFileLocationOrFile(context, record)
@@ -1026,12 +1070,13 @@ private fun WusperWorkspaceRoot(
                 isRefreshingCookies = uiState.isRefreshingCookies,
                 ytDlpStatusMessage = uiState.ytDlpStatusMessage,
                 isTablet = isTablet,
-                onBack = { isSettingsOpen = false },
+                onBack = { onSetSettingsOpen(false) },
                 onOpenPlatformLogin = { platform -> activeLoginPlatform = platform },
                 onRefreshAllCookies = { viewModel.refreshAllPlatformCookies() },
                 onManualUpdateYtDlp = { viewModel.checkAndUpdateYtDlp(manual = true) },
                 onToggleAutoUpdateYtDlp = { viewModel.setAutoUpdateYtDlp(it) },
                 onSelectYtDlpChannel = { viewModel.setYtDlpChannel(it) },
+                onSelectUiDesignStyle = { viewModel.setUiDesignStyle(it) },
                 onSelectThemePreference = { viewModel.setThemePreference(it) },
                 onUpdateCustomColors = { isDark, fn -> viewModel.updateCustomColors(isDark, fn) },
                 onResetAllColors = { viewModel.resetAllCustomColors() },

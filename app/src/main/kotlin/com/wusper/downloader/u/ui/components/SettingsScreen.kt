@@ -35,6 +35,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -77,6 +79,7 @@ import com.wusper.downloader.u.model.DanmakuEncoding
 import com.wusper.downloader.u.model.DanmakuFps
 import com.wusper.downloader.u.model.LoginPlatform
 import com.wusper.downloader.u.model.ThemePreference
+import com.wusper.downloader.u.model.UiDesignStyle
 import com.wusper.downloader.u.model.VideoCodecPref
 import com.wusper.downloader.u.model.YtDlpChannelPref
 import com.wusper.downloader.u.ui.theme.GaiEnergySpectrum
@@ -128,6 +131,7 @@ fun SettingsScreen(
     onManualUpdateYtDlp: () -> Unit,
     onToggleAutoUpdateYtDlp: (Boolean) -> Unit,
     onSelectYtDlpChannel: (YtDlpChannelPref) -> Unit,
+    onSelectUiDesignStyle: (UiDesignStyle) -> Unit,
     onSelectThemePreference: (ThemePreference) -> Unit,
     onUpdateCustomColors: (isDark: Boolean, (CustomThemeColors) -> CustomThemeColors) -> Unit,
     onResetAllColors: () -> Unit,
@@ -401,9 +405,71 @@ fun SettingsScreen(
                 // ───────────────────────────────────────────────────────────────
                 SettingsSectionCard(
                     title = "主題",
-                    subtitle = "切換明亮／黑暗／跟隨系統，並可自定義所有介面配色",
+                    subtitle = "切換原設計／Liquid Glass 新設計、明暗模式與自定義介面配色",
                     icon = Icons.Rounded.Palette,
                 ) {
+                    BasicText(
+                        text = "介面設計風格",
+                        style = typography.label.copy(color = colors.inkSecondary),
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        UiDesignStyle.entries.forEach { style ->
+                            val selected = settings.uiDesignStyle == style
+                            val styleIcon = when (style) {
+                                UiDesignStyle.ORIGINAL -> Icons.Rounded.Layers
+                                UiDesignStyle.LIQUID_GLASS -> Icons.Rounded.AutoAwesome
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(44.dp)
+                                    .clip(GaiRadii.PillShape)
+                                    .background(if (selected) colors.accentBlue else colors.bgSurface)
+                                    .border(
+                                        width = 1.dp,
+                                        color = if (selected) Color.Transparent else colors.lineWhisper,
+                                        shape = GaiRadii.PillShape,
+                                    )
+                                    .clickable { onSelectUiDesignStyle(style) }
+                                    .padding(horizontal = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center,
+                            ) {
+                                Icon(
+                                    imageVector = styleIcon,
+                                    contentDescription = style.labelZh,
+                                    tint = if (selected) colors.inkOnAccent else colors.inkPrimary,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                BasicText(
+                                    text = if (style == UiDesignStyle.LIQUID_GLASS) "新設計 · Glass" else style.labelZh,
+                                    style = typography.chip.copy(
+                                        color = if (selected) colors.inkOnAccent else colors.inkPrimary
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    BasicText(
+                        text = settings.uiDesignStyle.descZh,
+                        style = typography.statCaption.copy(color = colors.inkSecondary),
+                    )
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    BasicText(
+                        text = "外觀模式",
+                        style = typography.label.copy(color = colors.inkSecondary),
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
