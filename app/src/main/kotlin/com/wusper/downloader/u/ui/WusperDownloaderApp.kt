@@ -227,6 +227,7 @@ fun WusperDownloaderApp(viewModel: DownloaderViewModel) {
     }
 
 
+    var isSettingsOpen by remember { mutableStateOf(false) }
     var splashPlayedOnce by remember { mutableStateOf(false) }
 
     GaiTheme(
@@ -302,7 +303,6 @@ private fun WusperWorkspaceRoot(
         }
     }
 
-    var isSettingsOpen by remember { mutableStateOf(false) }
     var activeLoginPlatform by remember { mutableStateOf<LoginPlatform?>(null) }
 
     fun ensureNotificationPermission() {
